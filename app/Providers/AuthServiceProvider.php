@@ -281,6 +281,7 @@ class AuthServiceProvider extends ServiceProvider
             $revpay_setting = SettingPaymentGateway::get_revpay();
             $surepay_setting = SettingPaymentGateway::get_surepay();
             $gkash_setting = SettingPaymentGateway::get_gkash();
+            $doku_setting = SettingPaymentGateway::get_doku();
 
             $setting_colour = SettingColour::find(1);
 
@@ -392,6 +393,7 @@ class AuthServiceProvider extends ServiceProvider
                 'revpay_setting'=>$revpay_setting,
                 'surepay_setting'=>$surepay_setting,
                 'gkash_setting'=>$gkash_setting,
+                'doku_setting'=>$doku_setting,
                 'button_colour'=>$button_colour,
                 'text_colour'=>$text_colour,
                 'hover_colour'=>$hover_colour,

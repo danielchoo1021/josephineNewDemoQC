@@ -3295,6 +3295,14 @@ class SettingController extends Controller
                 $payment_gateway_setting->param = $request->param[$x];
                 $payment_gateway_setting->param_1 = $request->param_1[$x];
 
+                // extra keys (DOKU): sent keyed by the gateway id
+                if (isset($request->param_2[$payment_gateway_setting->id])) {
+                    $payment_gateway_setting->param_2 = $request->param_2[$payment_gateway_setting->id];
+                }
+                if (isset($request->param_3[$payment_gateway_setting->id])) {
+                    $payment_gateway_setting->param_3 = $request->param_3[$payment_gateway_setting->id];
+                }
+
                 $payment_gateway_setting->save();
             }
 

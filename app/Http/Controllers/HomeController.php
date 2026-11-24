@@ -6775,6 +6775,12 @@ class HomeController extends Controller
 
             }
 
+            // DOKU: send the customer to the DOKU payment page. This has to come before the redirects
+            // below (the online-gateway block further down is never reached because they always return).
+            if ($request->online == 1 && $request->payment_gateway_setting_id == 5) {
+                return \Redirect::route('Doku_PaymentProcess', array('transactions'=>md5($transaction->id)));
+            }
+
             Toastr::success('Place Order Successfully');
             if(!empty(Auth::guard('web')->check()) || !empty(Auth::guard('agent')->check()) || !empty(Auth::guard('admin')->check())){
                 if($request->cdm == 1){

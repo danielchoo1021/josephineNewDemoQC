@@ -756,6 +756,14 @@ input[name="payment_id"]:checked + img {
 												</a>
 											</li>
 										@endif
+
+										@if (!empty($data['doku_setting']) && $data['doku_setting']->status == '1')
+											<li class="parent_payment_method">
+												<a data-toggle="tab" class="payment_method f-15" data-id="9" href="#doku-tab" data-payment-gateway-setting-id="{{ $data['doku_setting']->id }}">
+													{{ $data['doku_setting']->name }}
+												</a>
+											</li>
+										@endif
 									</ul>
 								</div>
 							</div>
@@ -1062,10 +1070,34 @@ input[name="payment_id"]:checked + img {
 												</div>
 
 												<div class="form-group">
-													<a href="{{ route('listing') }}" 
+													<a href="{{ route('listing') }}"
 														class="btn btn-primary btn-block bg-color not-same-bg
-																	-red set_button set_text"> 
-														Continue Shopping 
+																	-red set_button set_text">
+														Continue Shopping
+													</a>
+												</div>
+											</div>
+										@endif
+
+										@if (!empty($data['doku_setting']) && $data['doku_setting']->status == '1')
+											<div id="doku-tab" class="tab-pane" align="center">
+												<div class="form-group" align="center">
+													<h4>Support By</h4>
+													<br>
+													<h3><b>DOKU</b></h3>
+													<p class="text-muted">Pay securely with Online Banking (FPX), Touch 'n Go eWallet, GrabPay or Card.</p>
+												</div>
+												<div class="form-group">
+													<button class="btn btn-primary btn-block placeorder-btn bg-color set_button set_text">
+														{{ isset($data['lang']['lang']['place_order_now']) ? $data['lang']['lang']['place_order_now'] :'立即下单' }}
+													</button>
+												</div>
+
+												<div class="form-group">
+													<a href="{{ route('listing') }}"
+														class="btn btn-primary btn-block bg-color not-same-bg
+																	-red set_button set_text">
+														Continue Shopping
 													</a>
 												</div>
 											</div>
@@ -1583,7 +1615,7 @@ $('.payment_method').click( function(e){
 		$("input[name='cdm']").val(0);
 		$("input[name='cash_wallet']").val(0);
 		$("input[name='topup_wallet']").val(0);
-	}else if(ele.data('id') == '5' || ele.data('id') == '6' || ele.data('id') == '7' || ele.data('id') == '8'){
+	}else if(ele.data('id') == '5' || ele.data('id') == '6' || ele.data('id') == '7' || ele.data('id') == '8' || ele.data('id') == '9'){
 		$("input[name='online']").val(1);
 		$("input[name='cdm']").val(0);
 		$("input[name='cash_wallet']").val(0);

@@ -21,6 +21,7 @@ Route::post('/revpay_payment_successfully', 'HomeController@revpay_payment_succe
 Route::post('/surepay_payment_successfully', 'HomeController@surepay_payment_successfully')->name('surepay_payment_successfully');
 Route::post('/gkash_payment_successfully', 'HomeController@gkash_payment_successfully')->name('gkash_payment_successfully');
 Route::post('/gkash_payment_status', 'HomeController@gkash_payment_status')->name('gkash_payment_status');
+Route::post('/doku_payment_successfully', 'DokuController@notification')->name('doku_payment_successfully');
 
 Route::post('/request_transaction', 'APIController@request_transaction')->name('request_transaction');
 

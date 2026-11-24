@@ -31,4 +31,9 @@ class SettingPaymentGateway extends Model
     {
         return self::find(4);
     }
+
+    public static function get_doku()
+    {
+        return self::find(5);
+    }
 }

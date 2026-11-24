@@ -263,6 +263,8 @@ Route::get('/SenangPay_PaymentProcess/{transactions}', 'HomeController@SenangPay
 Route::get('/RevPay_PaymentProcess/{transactions}/{payment_id}', 'HomeController@RevPay_PaymentProcess')->name('RevPay_PaymentProcess');
 Route::get('/SurePay_PaymentProcess/{transactions}', 'HomeController@SurePay_PaymentProcess')->name('SurePay_PaymentProcess');
 Route::get('/GKash_PaymentProcess/{transactions}', 'HomeController@GKash_PaymentProcess')->name('GKash_PaymentProcess');
+Route::get('/Doku_PaymentProcess/{transactions}', 'DokuController@process')->name('Doku_PaymentProcess');
+Route::get('/doku_payment_return', 'DokuController@paymentReturn')->name('doku_payment_return');
 
 Route::get('/TopupPaymentProcess/{user_id}/{amount}', 'HomeController@TopupPaymentProcess')->name('TopupPaymentProcess');
 
