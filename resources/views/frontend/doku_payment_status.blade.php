@@ -41,7 +41,7 @@
 					View My Orders
 				</a>
 			@endif
-			<a href="{{ route('home') }}" class="btn btn-sm">
+			<a href="{{ route('home') }}" class="btn btn-sm" style="background: #fff !important; color: #333 !important; border: 1px solid #333 !important;">
 				Back To Home
 			</a>
 		</div>
