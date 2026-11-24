@@ -24,7 +24,7 @@
             <br>
              {{ isset($data['backendlang']['backendlang']['Payment_Method']) ? $data['backendlang']['backendlang']['Payment_Method'] :'' }}: 
             @if(!empty($transaction->get_payment_gateway_setting->id))
-                <b>{{ $transaction->get_payment_gateway_setting->name }}</b>
+                <b>{{ $transaction->paymentGatewayLabel() }}</b>
             @elseif($transaction->mall == 1)
                 <b> {{ isset($data['backendlang']['backendlang']['Cash_Wallet']) ? $data['backendlang']['backendlang']['Cash_Wallet'] :'' }}</b>
             @elseif($transaction->mall == 2)

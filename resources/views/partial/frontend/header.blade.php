@@ -22,6 +22,7 @@ Request::segment(1) == 'merchant_login' ||
 Request::segment(1) == 'Quiz' ||
 Request::segment(1) == 'HealthBlogDetail' ||
 Request::segment(1) == 'quiz_result' ||
+Request::segment(1) == 'doku_payment_return' ||
 Request::segment(1) == 'ForgetPassword')
 
 <div class="header -two">

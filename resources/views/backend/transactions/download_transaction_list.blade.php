@@ -64,7 +64,9 @@
 				@php
 				$payment_method = "";
 
-				if($transaction->mall == null && $transaction->bank_slip == null && !empty($transaction->payment_method)){
+				if(!empty($transaction->paymentGatewayLabel())){
+					$payment_method = $transaction->paymentGatewayLabel();
+				}elseif($transaction->mall == null && $transaction->bank_slip == null && !empty($transaction->payment_method)){
 					if($transaction->payment_method == 1){
 						$payment_method = "POS Payment\n (Cash)";
 					}elseif($transaction->payment_method == 2){

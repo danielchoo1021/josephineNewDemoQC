@@ -14,7 +14,9 @@
 								{{ isset($data['lang']['lang']['order_no']) ? $data['lang']['lang']['order_no'] :'单号'}}:<b> #{{ $transaction->transaction_no }}</b><br>
 								{{ isset($data['lang']['lang']['order_dates']) ? $data['lang']['lang']['order_dates'] :'订单日期'}}: <b>{{ $transaction->created_at }}</b><br>
 								{{ isset($data['lang']['lang']['payment_method']) ? $data['lang']['lang']['payment_method'] :'Payment Method'}}: 
-					            @if($transaction->mall == 1)
+					            @if(!empty($transaction->paymentGatewayLabel()))
+					                <b>{{ $transaction->paymentGatewayLabel() }}</b>
+					            @elseif($transaction->mall == 1)
 					                <b>{{ isset($data['lang']['lang']['cash_wallet']) ? $data['lang']['lang']['cash_wallet'] :'Cash Wallet'}}</b>
 					            @elseif($transaction->mall == 2)
 					            	<b>{{ isset($data['lang']['lang']['topup_wallet']) ? $data['lang']['lang']['topup_wallet'] :'Topup Wallet'}}</b>

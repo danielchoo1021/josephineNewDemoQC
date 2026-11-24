@@ -36,6 +36,11 @@
 					Try Payment Again
 				</a>
 			@endif
+			@if (Auth::guard('web')->check() || Auth::guard('agent')->check() || Auth::guard('admin')->check())
+				<a href="{{ route('pending_shipping') }}" class="btn btn-primary btn-sm set_button set_text">
+					View My Orders
+				</a>
+			@endif
 			<a href="{{ route('home') }}" class="btn btn-sm">
 				Back To Home
 			</a>

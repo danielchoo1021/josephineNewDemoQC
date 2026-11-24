@@ -454,7 +454,9 @@
 
 							$payment_method = '';
 
-							if ($transaction->mall == null && $transaction->bank_slip == null && !empty($transaction->payment_method)) {
+							if (!empty($transaction->paymentGatewayLabel())) {
+								$payment_method = $transaction->paymentGatewayLabel();
+							} elseif ($transaction->mall == null && $transaction->bank_slip == null && !empty($transaction->payment_method)) {
 								if ($transaction->payment_method == 1) {
 									$payment_method = $t('POS_Payment_Cash', 'POS Payment (Cash)');
 								} elseif ($transaction->payment_method == 2) {

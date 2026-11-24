@@ -68,4 +68,36 @@ class Transaction extends Model
     {
         return $this->hasOne(SettingPaymentGateway::class, 'id', 'payment_gateway_setting_id');
     }
+
+    /**
+     * Name of the online payment gateway used for this order, e.g. "DOKU - Touch 'n Go eWallet".
+     * Empty string when the order was not paid through an online gateway.
+     */
+    public function paymentGatewayLabel()
+    {
+        $gateway = $this->get_payment_gateway_setting;
+
+        if (empty($gateway->id)) {
+            return '';
+        }
+
+        $label = $gateway->name;
+
+        // DOKU tells us which channel the customer actually paid with (FPX, e-wallet, card ...)
+        if ($gateway->id == 5 && !empty($this->online_payment_method)) {
+            $channels = [
+                'INTERNET_BANKING_FPX' => 'Online Banking (FPX)',
+                'EWALLET_TNG' => "Touch 'n Go eWallet",
+                'EWALLET_GRABPAY' => 'GrabPay',
+                'EWALLET_SHOPEEPAY' => 'ShopeePay',
+                'EWALLET_BOOST' => 'Boost',
+                'CREDIT_CARD' => 'Credit / Debit Card',
+            ];
+
+            $channel = $this->online_payment_method;
+            $label .= ' - '.($channels[$channel] ?? ucwords(strtolower(str_replace('_', ' ', $channel))));
+        }
+
+        return $label;
+    }
 }
