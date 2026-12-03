@@ -383,6 +383,11 @@
 								<i class="ace-icon bi bi-person bigger-130"></i>
 							</a>
 							@endif
+							@if(!empty($data['permission']['permission'][Auth::guard($data['userGuardRole'])->user()->permission_lvl]['agent-edit']))
+							<a href="#" class="change-upline-btn btn btn-outline-info btn-sm" title="Change Upline" data-code="{{ $agent->code }}" data-history-url="{{ route('agent.uplineHistory', $agent->code) }}">
+								<i class="bi bi-arrow-left-right"></i>
+							</a>
+							@endif
 						</td>
 					</tr>
 					@endforeach
@@ -398,9 +403,12 @@
 	</div>
 </div>
 
+
+@include('backend.partials.change_upline_modal', ['action' => route('change_upline'), 'subject_label' => 'Agent'])
 @endsection
 
 @section('js')
+@include('backend.partials.change_upline_script')
 <script type="text/javascript">
 	$('.change-status').click(function() {
 		$('.loading-gif').show();

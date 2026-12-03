@@ -426,6 +426,11 @@
 																								</a>
 																						@endif
 																				@endif
+										@if (!empty($data['permission']['permission'][Auth::guard($data['userGuardRole'])->user()->permission_lvl]['member-edit']))
+											<a href="#" class="change-upline-btn btn btn-outline-info btn-sm" title="Change Upline" data-code="{{ $user->code }}" data-history-url="{{ route('member.uplineHistory', $user->code) }}">
+												<i class="bi bi-arrow-left-right"></i>
+											</a>
+										@endif
 																		</td>
 																</tr>
 														@endforeach
@@ -440,9 +445,12 @@
 						</div>
 				</div>
 		</div>
+
+@include('backend.partials.change_upline_modal', ['action' => route('member_change_upline'), 'subject_label' => 'Member'])
 @endsection
 
 @section('js')
+@include('backend.partials.change_upline_script')
 		<script type="text/javascript">
 				$('.change-status').click(function() {
 						$('.loading-gif').show();

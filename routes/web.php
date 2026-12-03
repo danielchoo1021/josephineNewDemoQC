@@ -354,6 +354,10 @@ Route::group(['middleware' => 'auth:admin,merchant,staff'], function () {
 	Route::resource('sub_categories', 'Backend\SubCategoryController', ['as'=> 'sub_category']);
 	Route::resource('user_permissions', 'Backend\UserPermissionController', ['as'=> 'user_permission']);
 	Route::resource('members', 'Backend\MemberController', ['as'=> 'member']);
+	Route::get('agents/{code}/uplineHistory', 'Backend\AgentController@uplineHistory')->name('agent.uplineHistory');
+	Route::post('agents/change_upline', 'Backend\AgentController@changeUpline')->name('change_upline');
+	Route::get('members/{code}/uplineHistory', 'Backend\MemberController@uplineHistory')->name('member.uplineHistory');
+	Route::post('members/change_upline', 'Backend\MemberController@changeUpline')->name('member_change_upline');
 	Route::resource('corporates', 'Backend\CorporateController', ['as'=> 'corporate']);
 	Route::resource('payment_banks', 'Backend\PaymentBankController', ['as'=> 'payment_bank']);
 	Route::resource('bundles', 'Backend\BundleController', ['as'=> 'bundle']);

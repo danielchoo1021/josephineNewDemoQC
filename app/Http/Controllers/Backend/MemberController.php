@@ -1000,4 +1000,45 @@ class MemberController extends Controller
                                              compact('get_cash_wallet_balance', 'get_point_wallet_balance',
                                                      'get_topup_wallet_balance'));
     }
+    // Move a member (and the whole team under it) under a new upline. See GlobalController::change_upline()
+    public function changeUpline(Request $request)
+    {
+        $permission = \App\Permission::where('permission_lvl', Auth::user()->permission_lvl)->where('page', 'member-edit')->value('status');
+        if(empty($permission)){
+            Toastr::error('You do not have permission to change upline');
+            return Redirect::back();
+        }
+
+        $subject = User::where('code', $request->change_code)->whereNotIn('status', ['99', '3']);
+        if(Auth::guard('merchant')->check()){
+            $subject = $subject->where('dual_master_id', Auth::user()->code);
+        }
+        $subject = $subject->first();
+
+        if(empty($subject->id)){
+            Toastr::error('Member not found');
+            return Redirect::back();
+        }
+
+        $result = GlobalController::change_upline($subject, $request->change_upline_code);
+
+        if($result['ok']){
+            Toastr::success($result['message']);
+        }else{
+            Toastr::error($result['message']);
+        }
+
+        return Redirect::back();
+    }
+
+    // current upline + history of upline changes (shown in the Change Upline popup)
+    public function uplineHistory($code)
+    {
+        $subject = User::where('code', $code)->whereNotIn('status', ['99', '3']);
+        if(Auth::guard('merchant')->check()){
+            $subject = $subject->where('dual_master_id', Auth::user()->code);
+        }
+
+        return GlobalController::upline_history_json($subject->firstOrFail());
+    }
 }

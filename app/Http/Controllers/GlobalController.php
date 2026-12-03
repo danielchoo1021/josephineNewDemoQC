@@ -255,6 +255,160 @@ class GlobalController extends Controller
         }
     }
 
+    // Move an agent / member (and the whole team under it) under a new upline.
+    // Besides master_id, the `affiliates` table holds the full upline chain of every agent / member,
+    // so the chain of the subject and of everyone in its team is rebuilt.
+    // Commissions / orders that already happened are not changed, only future ones follow the new chain.
+    // $subject: App\Agent or App\User model. Returns ['ok' => bool, 'message' => string].
+    public static function change_upline($subject, $new_code)
+    {
+        $new_code = strtoupper(trim($new_code));
+        if(empty($new_code)){
+            return ['ok' => false, 'message' => 'Please enter the new upline code'];
+        }
+
+        $display_code = DB::raw('CONCAT(display_code, display_running_no)');
+
+        // the new upline must be an active agent or member, or an admin (top of the tree)
+        $new_upline = Agent::where('status', '1')
+                           ->where(function($q) use ($new_code, $display_code){
+                               $q->where('code', $new_code)->orWhere($display_code, $new_code);
+                           })
+                           ->first();
+
+        if(empty($new_upline->id)){
+            $new_upline = User::where('status', '1')
+                              ->where(function($q) use ($new_code, $display_code){
+                                  $q->where('code', $new_code)->orWhere($display_code, $new_code);
+                              })
+                              ->first();
+        }
+
+        if(empty($new_upline->id)){
+            $new_upline = Admin::where('status', '1')->where('code', $new_code)->first();
+        }
+
+        if(empty($new_upline->id)){
+            return ['ok' => false, 'message' => 'Upline code "'.$new_code.'" not found or not active'];
+        }
+
+        $new_master = $new_upline->code;
+
+        if(strcasecmp($new_master, $subject->code) == 0){
+            return ['ok' => false, 'message' => 'Cannot be his / her own upline'];
+        }
+
+        if(strcasecmp($new_master, (string) $subject->master_id) == 0){
+            return ['ok' => false, 'message' => 'Already under '.$new_master];
+        }
+
+        // the new upline cannot be somebody in the subject's own team (it would create a loop)
+        $team = Affiliate::where('user_id', $subject->code)->get();
+        $upper_chain = Affiliate::where('affiliate_id', $new_master)->orderBy('sort_level', 'asc')->pluck('user_id')->toArray();
+
+        if($team->pluck('affiliate_id')->contains($new_master) || in_array($subject->code, $upper_chain)){
+            return ['ok' => false, 'message' => $new_master.' is in this team, cannot be the new upline'];
+        }
+
+        try{
+            \DB::beginTransaction();
+
+            // new chain above the subject: [new upline, new upline's upline, ...]
+            $new_chain = array_merge([$new_master], $upper_chain);
+
+            // everyone in the team keeps the chain below the subject (up to the subject itself)
+            // and gets the new chain above it.
+            foreach($team as $member){
+                Affiliate::where('affiliate_id', $member->affiliate_id)
+                         ->where('sort_level', '>', $member->sort_level)
+                         ->delete();
+                GlobalController::insert_upline_chain($member->affiliate_id, $new_chain, (int) $member->sort_level);
+            }
+
+            // the subject
+            Affiliate::where('affiliate_id', $subject->code)->delete();
+            GlobalController::insert_upline_chain($subject->code, $new_chain, 0);
+
+            $old_master = $subject->master_id;
+            $subject->master_id = $new_master;
+            $subject->save();
+
+            DB::table('agent_upline_changes')->insert([
+                'agent_code' => $subject->code,
+                'old_upline' => $old_master,
+                'new_upline' => $new_master,
+                'affected_downlines' => $team->pluck('affiliate_id')->unique()->count(),
+                'changed_by' => Auth::user()->code,
+                'changed_by_name' => trim(Auth::user()->f_name.' '.Auth::user()->l_name),
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            \DB::commit();
+        }catch (\Throwable $e){
+            \DB::rollback();
+            return ['ok' => false, 'message' => 'Change upline failed: '.$e->getMessage()];
+        }
+
+        return ['ok' => true, 'message' => 'Upline changed to '.$new_master];
+    }
+
+    // insert the upline chain of $code: level $start+1 = $chain[0], $start+2 = $chain[1], ...
+    public static function insert_upline_chain($code, $chain, $start)
+    {
+        $rows = [];
+        $level = $start;
+        foreach($chain as $upline_code){
+            $level++;
+            $rows[] = [
+                'affiliate_id' => $code,
+                'user_id' => $upline_code,
+                'sort_level' => $level,
+                'status' => '1',
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+        }
+
+        if(!empty($rows)){
+            Affiliate::insert($rows);
+        }
+    }
+
+    // "A000001 Name" for an agent / member / admin code
+    public static function get_upline_label($upline_code)
+    {
+        $upline = Agent::where('code', $upline_code)->first() ?: (User::where('code', $upline_code)->first() ?: Admin::where('code', $upline_code)->first());
+        $name = !empty($upline->id) ? trim($upline->f_name.' '.$upline->l_name) : '';
+
+        return trim($upline_code.' '.$name);
+    }
+
+    // current upline + history of upline changes of one agent / member (shown in the Change Upline modal)
+    public static function upline_history_json($subject)
+    {
+        $history = DB::table('agent_upline_changes')
+                     ->where('agent_code', $subject->code)
+                     ->orderBy('id', 'desc')
+                     ->limit(20)
+                     ->get()
+                     ->map(function($h){
+                         return [
+                             'date' => $h->created_at,
+                             'old_upline' => $h->old_upline,
+                             'new_upline' => $h->new_upline,
+                             'downlines' => $h->affected_downlines,
+                             'by' => trim($h->changed_by_name).' ('.$h->changed_by.')',
+                         ];
+                     });
+
+        return response()->json([
+            'agent' => $subject->display_code.$subject->display_running_no.' - '.trim($subject->f_name.' '.$subject->l_name),
+            'upline' => GlobalController::get_upline_label($subject->master_id),
+            'history' => $history,
+        ]);
+    }
+
     public static function product_item_code($category_id, $product_id = NULL)
     {
 
